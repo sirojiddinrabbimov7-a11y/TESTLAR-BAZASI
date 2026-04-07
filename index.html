@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Testlar sayti</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f4f4;
+            text-align: center;
+        }
+        .box {
+            background: white;
+            padding: 20px;
+            margin: 50px auto;
+            width: 300px;
+            border-radius: 10px;
+        }
+        button {
+            padding: 10px;
+            margin-top: 10px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>Fizika testi</h2>
+    <p>1. Kuch formulasi qaysi?</p>
+
+    <button onclick="check('a')">A) F = ma</button>
+    <button onclick="check('b')">B) E = mc²</button>
+    <button onclick="check('c')">C) v = s/t</button>
+
+    <p id="result"></p>
+</div>
+
+<script>
+function check(answer) {
+    if(answer === 'a') {
+        document.getElementById("result").innerHTML = "✅ To‘g‘ri!";
+    } else {
+        document.getElementById("result").innerHTML = "❌ Noto‘g‘ri!";
+    }
+}
+</script>
+
+</body>
+</html>
