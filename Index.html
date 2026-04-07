@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Testlar Bazasi Sayti</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f0f4f8;
+            text-align: center;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            margin: 50px auto;
+            width: 400px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        select, button {
+            padding: 10px;
+            margin: 10px 0;
+            width: 100%;
+        }
+        .question {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Testlar Bazasi</h2>
+
+    <!-- Fan tanlash -->
+    <label for="subject">Fan tanlang:</label>
+    <select id="subject" onchange="loadSections()">
+        <option value="">-- Tanlang --</option>
+        <option value="physics">Fizika</option>
+        <option value="math">Matematika</option>
+        <option value="chemistry">Kimyo</option>
+    </select>
+
+    <!-- Bo‘lim tanlash -->
+    <label for="section">Bo‘lim tanlang:</label>
+    <select id="section" onchange="loadQuestion()">
+        <option value="">-- Avval fan tanlang --</option>
+    </select>
+
+    <!-- Savol chiqadigan joy -->
+    <div class="question" id="questionBox"></div>
+</div>
+
+<script>
+// Testlar bazasi
+const tests = {
+    physics: {
+        "Milliy sertifikat": {
+            question: "Kuch formulasi qaysi?",
+            options: { a: "F = ma", b: "E = mc²", c: "v = s/t" },
+            answer: "a"
+        },
+        "Attestatsiya": {
+            question: "Energiyaning tenglamasi qaysi?",
+            options: { a: "F = ma", b: "E = mc²", c: "v = s/t" },
+            answer: "b"
+        },
+        "Mavzulashgan testlar": {
+            question: "Tezlik formulasi qaysi?",
+            options: { a: "F = ma", b: "E = mc²", c: "v = s/t" },
+            answer: "c"
+        }
+    },
+    math: {
+        "Algebra": {
+            question: "2 + 2 = ?",
+            options: { a: "3", b: "4", c: "5" },
+            answer: "b"
+        }
+    },
+    chemistry: {
+        "Atom tuzilishi": {
+            question: "Vodorodning atom raqami?",
+            options: { a: "1", b: "2", c: "8" },
+            answer: "a"
+        }
+    }
+};
+
+// Bo‘limlarni yuklash
+function loadSections() {
+    const subject = document.getElementById("subject").value;
+    const sectionSelect = document.getElementById("section");
+    sectionSelect.innerHTML = "<option value=''>-- Tanlang --</option>";
+    document.getElementById("questionBox").innerHTML = "";
+
+    if(subject && tests[subject]) {
+        for(let section in tests[subject]) {
+            const opt = document.createElement("option");
+            opt.value = section;
+            opt.textContent = section;
+            sectionSelect.appendChild(opt);
+        }
+    }
+}
+
+// Savolni yuklash
+function loadQuestion() {
+    const subject = document.getElementById("subject").value;
+    const section = document.getElementById("section").value;
+    const box = document.getElementById("questionBox");
+    box.innerHTML = "";
+
+    if(subject && section && tests[subject][section]) {
+        const test = tests[subject][section];
+
+        box.innerHTML = `<p><strong>${test.question}</strong></p>`;
+
+        for(let key in test.options) {
+            const btn = document.createElement("button");
+            btn.textContent = test.options[key];
+            btn.onclick = () => checkAnswer(subject, section, key);
+            box.appendChild(btn);
+        }
+
+        const result = document.createElement("p");
+        result.id = "result";
+        result.style.marginTop = "10px";
+        box.appendChild(result);
+    }
+}
+
+// Javobni tekshirish
+function checkAnswer(subject, section, selected) {
+    const test = tests[subject][section];
+    const result = document.getElementById("result");
+    if(selected === test.answer) {
+        result.textContent = "✅ To‘g‘ri!";
+    } else {
+        result.textContent = "❌ Noto‘g‘ri!";
+    }
+}
+</script>
+
+</body>
+</html>
