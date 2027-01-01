@@ -1,0 +1,41 @@
+name: Suhbat ovozlari
+
+on:
+  push:
+    branches: [suhbat-video]
+    paths: ["ovoz/suhbat.txt"]
+
+permissions:
+  contents: write
+
+jobs:
+  suhbat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install edge-tts
+      - name: Har bir gapni ovozga aylantirish
+        run: |
+          mkdir -p ovoz/suhbat
+          n=0
+          while IFS='|' read -r ovoz pitch rate matn; do
+            [ -n "$matn" ] || continue
+            n=$((n+1))
+            for i in 1 2 3; do
+              edge-tts --voice "uz-UZ-${ovoz}Neural" --pitch="$pitch" --rate="$rate" \
+                --text "$matn" --write-media "ovoz/suhbat/$n.mp3" </dev/null && break
+              sleep 5
+            done
+            test -s "ovoz/suhbat/$n.mp3"
+          done < ovoz/suhbat.txt
+      - name: Saqlash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ovoz/suhbat
+          git diff --cached --quiet || git commit -m "Suhbat ovozlari"
+          git push
