@@ -1,0 +1,53 @@
+name: Matnni ovozga aylantirish
+
+on:
+  workflow_dispatch:
+    inputs:
+      matn:
+        description: "Matn (bo'sh qolsa, ovoz/matn.txt o'qiladi)"
+        required: false
+        type: string
+      ovoz:
+        description: "Ovoz"
+        type: choice
+        default: Madina
+        options:
+          - Madina
+          - Sardor
+  push:
+    branches: [main]
+    paths: ["ovoz/matn.txt"]
+
+permissions:
+  contents: read
+
+jobs:
+  ovoz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install edge-tts
+      - name: MP3 yaratish
+        env:
+          MATN: ${{ inputs.matn }}
+          OVOZ: ${{ inputs.ovoz || 'Madina' }}
+        run: |
+          if [ -n "$MATN" ]; then
+            printf '%s' "$MATN" > /tmp/matn.txt
+          else
+            cp ovoz/matn.txt /tmp/matn.txt
+          fi
+          for i in 1 2 3; do
+            edge-tts --voice "uz-UZ-${OVOZ}Neural" --file /tmp/matn.txt --write-media ovoz.mp3 && break
+            sleep 5
+          done
+          test -s ovoz.mp3
+          ls -l ovoz.mp3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ovoz
+          path: ovoz.mp3
